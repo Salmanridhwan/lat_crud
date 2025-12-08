@@ -168,7 +168,8 @@
                         <a class="nav-link {{ request()->is('dosen*') ? 'active' : '' }}" href="/dosen">Dosen</a>
                         <a class="nav-link {{ request()->is('matakuliah*') ? 'active' : '' }}" href="/matakuliah">Mata
                             Kuliah</a>
-                        <a class="nav-link {{ request()->is('nilai*') ? 'active' : '' }}" href="/nilai">Nilai</a>
+                        <a class="nav-link {{ request()->is('nilai') ? 'active' : '' }}" href="/nilai">Nilai</a>
+                        <a class="nav-link {{ request()->is('nilai-api*') ? 'active' : '' }}" href="/nilai-api">Nilai (API)</a>
                     @endif
                 </nav>
 

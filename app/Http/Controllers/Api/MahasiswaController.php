@@ -15,10 +15,11 @@ class MahasiswaController extends Controller
         return response()->json($data);
     }
 
-    // GET: /api/mahasiswa/{id} 
-    public function show($id)
+    // GET: /api/mahasiswa/{nim} 
+    public function show($nim)
     {
-        $mhs = Mahasiswa::find($id);
+        // Cari berdasarkan NIM (primary key di tabel mahasiswa)
+        $mhs = Mahasiswa::where('NIM', $nim)->first();
         if (!$mhs) {
             return response()->json(['message' => 'Data tdk ditemukan'], 404);
         }
@@ -35,10 +36,11 @@ class MahasiswaController extends Controller
         );
     }
 
-    // PUT: /api/mahasiswa/{id} 
-    public function update(Request $request, $id)
+    // PUT: /api/mahasiswa/{nim} 
+    public function update(Request $request, $nim)
     {
-        $mhs = Mahasiswa::find($id);
+        // Cari berdasarkan NIM
+        $mhs = Mahasiswa::where('NIM', $nim)->first();
         if (!$mhs) {
             return response()->json(['message' => 'Data tdk ditemukan'], 404);
         }
@@ -47,10 +49,11 @@ class MahasiswaController extends Controller
         return response()->json(['message' => 'Data diperbarui', 'data' => $mhs]);
     }
 
-    // DELETE: /api/mahasiswa/{id} 
-    public function destroy($id)
+    // DELETE: /api/mahasiswa/{nim} 
+    public function destroy($nim)
     {
-        $mhs = Mahasiswa::find($id);
+        // Cari berdasarkan NIM
+        $mhs = Mahasiswa::where('NIM', $nim)->first();
         if (!$mhs) {
             return response()->json(['message' => 'Data tdk ditemukan'], 404);
         }

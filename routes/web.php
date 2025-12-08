@@ -5,6 +5,7 @@ use App\Http\Controllers\DosenController;
 use App\Http\Controllers\ProdiController;
 use App\Http\Controllers\MataKuliahController;
 use App\Http\Controllers\NilaiController;
+use App\Http\Controllers\NilaiWebController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 
@@ -87,6 +88,16 @@ Route::middleware(['auth', 'role:admin-dosen'])->group(function () {
     Route::get('/edit_nilai/{id}', [NilaiController::class, 'edit']);
     Route::post('/update_nilai/{id}', [NilaiController::class, 'update']);
     Route::get('/hapus_nilai/{id}', [NilaiController::class, 'hapus']);
+});
+
+// Nilai API Routes (accessible by admin only)
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/nilai-api', [NilaiWebController::class, 'index'])->name('nilai-api.index');
+    Route::get('/nilai-api/input', [NilaiWebController::class, 'create'])->name('nilai-api.create');
+    Route::post('/nilai-api/simpan', [NilaiWebController::class, 'store'])->name('nilai-api.store');
+    Route::get('/nilai-api/{id}/edit', [NilaiWebController::class, 'edit'])->name('nilai-api.edit');
+    Route::put('/nilai-api/{id}', [NilaiWebController::class, 'update'])->name('nilai-api.update');
+    Route::delete('/nilai-api/{id}', [NilaiWebController::class, 'destroy'])->name('nilai-api.destroy');
 });
 
 Route::middleware(['auth', 'role:mahasiswa'])->group(function () {
