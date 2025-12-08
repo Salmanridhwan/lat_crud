@@ -18,18 +18,12 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ProdiSeeder::class,
             DosenSeeder::class,
-        ]);
-
-        User::factory()->create([
-            'name' => 'Admin User',
-            'email' => 'admin@example.com',
-            'role' => 'admin',
-        ]);
-
-        User::factory()->create([
-            'name' => 'Regular User',
-            'email' => 'user@example.com',
-            'role' => 'user',
+            MataKuliahSeeder::class,
+            MahasiswaSeeder::class,
+            NilaiSeeder::class,
+            AdminUserSeeder::class,
+            DosenUserSeeder::class,
+            MahasiswaUserSeeder::class,
         ]);
     }
 }

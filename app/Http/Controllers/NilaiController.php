@@ -6,13 +6,32 @@ use App\Models\Nilai;
 use App\Models\Mahasiswa;
 use App\Models\MataKuliah;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File; 
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Auth;
 
 class NilaiController extends Controller
 {
     public function index()
     {
-        $nilai = Nilai::with(['mahasiswa', 'mataKuliah'])->get();
+        $user = Auth::user();
+        
+        // Jika role mahasiswa, hanya tampilkan nilai milik mahasiswa yang login
+        if ($user && $user->role === 'mahasiswa') {
+            // Cari NIM mahasiswa berdasarkan email user
+            $mahasiswa = Mahasiswa::where('email', $user->email)->first();
+            
+            if ($mahasiswa) {
+                $nilai = Nilai::with(['mahasiswa', 'mataKuliah'])
+                    ->where('NIM', $mahasiswa->NIM)
+                    ->get();
+            } else {
+                $nilai = collect(); // empty collection jika mahasiswa tidak ditemukan
+            }
+        } else {
+            // Admin dan Dosen bisa melihat semua nilai
+            $nilai = Nilai::with(['mahasiswa', 'mataKuliah'])->get();
+        }
+        
         return view('nilai', ['nilai' => $nilai]);
     }
 

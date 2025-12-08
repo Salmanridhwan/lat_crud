@@ -6,19 +6,36 @@ use App\Http\Controllers\ProdiController;
 use App\Http\Controllers\MataKuliahController;
 use App\Http\Controllers\NilaiController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
 
-// Dev Login Route (Only for testing purposes)
-Route::get('/login-dev/{id}', function ($id) {
-    $user = \App\Models\User::find($id);
-    if (!$user) {
-        return 'User not found';
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register')->middleware('guest');
+Route::post('/register', [AuthController::class, 'register'])->middleware('guest');
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login')->middleware('guest');
+Route::post('/login', [AuthController::class, 'login'])->middleware('guest');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth');
+
+Route::get('/dashboard', function () {
+    $user = auth()->user();
+    if ($user && $user->role === 'admin') {
+        return redirect('/admin');
     }
-    \Illuminate\Support\Facades\Auth::login($user);
-    return 'Logged in as ' . $user->name . ' (' . $user->role . ')';
-});
+
+    if ($user && $user->role === 'mahasiswa') {
+        return redirect('/mahasiswa/dashboard');
+    }
+
+    if ($user && $user->role === 'dosen') {
+        return redirect('/dosen/dashboard');
+    }
+    return redirect('/mahasiswa');
+})->middleware('auth');
+
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
-    Route::get('/mahasiswa', [MahasiswaController::class, 'index']);
+    Route::get('/admin', function () {
+        return view('admin.dashboard');
+    });
+    
     Route::get('/input_mhs', [MahasiswaController::class, 'input']);
     Route::post('/simpan_mhs', [MahasiswaController::class, 'simpan']);
     Route::get('/edit_mhs/{NIM}', [MahasiswaController::class, 'edit']);
@@ -41,7 +58,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/hapus_dsn/{NIP}', [DosenController::class, 'hapus']);
 
 
-    Route::get('/matakuliah', [MataKuliahController::class, 'index']);
+    
     Route::get('/input_matakuliah', [MataKuliahController::class, 'input']);
     Route::post('/simpan_matakuliah', [MataKuliahController::class, 'simpan']);
     Route::get('/edit_matakuliah/{id}', [MataKuliahController::class, 'edit']);
@@ -49,12 +66,39 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/hapus_matakuliah/{id}', [MataKuliahController::class, 'hapus']);
 
 
+    
+});
+
+Route::middleware(['auth', 'role:admin-dosen-mahasiswa'])->group(function () {
+    Route::get('/mahasiswa', [MahasiswaController::class, 'index']);
+});
+
+Route::middleware(['auth', 'role:admin-dosen'])->group(function () {
+    Route::get('/matakuliah', [MataKuliahController::class, 'index']);
+});
+
+Route::middleware(['auth', 'role:admin-dosen-mahasiswa'])->group(function () {
     Route::get('/nilai', [NilaiController::class, 'index']);
+});
+
+Route::middleware(['auth', 'role:admin-dosen'])->group(function () {
     Route::get('/input_nilai', [NilaiController::class, 'input']);
     Route::post('/simpan_nilai', [NilaiController::class, 'simpan']);
     Route::get('/edit_nilai/{id}', [NilaiController::class, 'edit']);
     Route::post('/update_nilai/{id}', [NilaiController::class, 'update']);
     Route::get('/hapus_nilai/{id}', [NilaiController::class, 'hapus']);
+});
+
+Route::middleware(['auth', 'role:mahasiswa'])->group(function () {
+    Route::get('/mahasiswa/dashboard', function () {
+        return view('mahasiswa.dashboard');
+    });
+});
+
+Route::middleware(['auth', 'role:dosen'])->group(function () {
+    Route::get('/dosen/dashboard', function () {
+        return view('dosen.dashboard');
+    });
 });
 
 Route::get('/', function () {

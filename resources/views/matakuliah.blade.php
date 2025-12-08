@@ -9,7 +9,9 @@
     <th>Nama MK</th>
     <th>SKS</th>
     <th>Dosen</th>
-    <th width="150">Action</th>
+    @if(auth()->check() && auth()->user()->role === 'admin')
+        <th width="150">Action</th>
+    @endif
 @endsection
 
 @section('table-rows')
@@ -19,10 +21,12 @@
             <td>{{$mk->nama_mk}}</td>
             <td>{{$mk->sks}}</td>
             <td>{{$mk->dosen->nama}}</td>
-            <td>
-                <a href="/edit_matakuliah/{{ $mk->id_mk }}" class="btn btn-dark btn-action">Edit</a>
-                <a href="/hapus_matakuliah/{{ $mk->id_mk }}" class="btn btn-dark btn-action" onclick="return confirm('Are you sure?')">Hapus</a>
-            </td>
+            @if(auth()->check() && auth()->user()->role === 'admin')
+                <td>
+                    <a href="/edit_matakuliah/{{ $mk->id_mk }}" class="btn btn-dark btn-action">Edit</a>
+                    <a href="/hapus_matakuliah/{{ $mk->id_mk }}" class="btn btn-dark btn-action" onclick="return confirm('Are you sure?')">Hapus</a>
+                </td>
+            @endif
         </tr>
     @endforeach
 @endsection

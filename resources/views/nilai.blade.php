@@ -10,7 +10,9 @@
     <th>Mata Kuliah</th>
     <th>Nilai</th>
     <th>Berkas</th> 
-    <th width="150">Action</th>
+    @if(auth()->check() && auth()->user()->role !== 'mahasiswa')
+        <th width="150">Action</th>
+    @endif
 @endsection
 
 @section('table-rows')
@@ -31,10 +33,12 @@
                 @endif
             </td>
 
-            <td>
-                <a href="/edit_nilai/{{ $n->id_nilai }}" class="btn btn-dark btn-action">Edit</a>
-                <a href="/hapus_nilai/{{ $n->id_nilai }}" class="btn btn-dark btn-action" onclick="return confirm('Are you sure?')">Hapus</a>
-            </td>
+            @if(auth()->check() && auth()->user()->role !== 'mahasiswa')
+                <td>
+                    <a href="/edit_nilai/{{ $n->id_nilai }}" class="btn btn-dark btn-action">Edit</a>
+                    <a href="/hapus_nilai/{{ $n->id_nilai }}" class="btn btn-dark btn-action" onclick="return confirm('Are you sure?')">Hapus</a>
+                </td>
+            @endif
         </tr>
     @endforeach
 @endsection

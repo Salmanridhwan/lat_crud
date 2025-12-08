@@ -121,21 +121,7 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav">
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->is('prodi*') ? 'active' : '' }}" href="/prodi">Prodi</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->is('mahasiswa*') ? 'active' : '' }}"
-                            href="/mahasiswa">Mahasiswa</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->is('dosen*') ? 'active' : '' }}" href="/dosen">Dosen</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->is('matakuliah*') ? 'active' : '' }}" href="/matakuliah">Mata
-                            Kuliah</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->is('nilai*') ? 'active' : '' }}" href="/nilai">Nilai</a>
+                        <h1>SI AKADEMIK</h1>
                     </li>
                 </ul>
             </div>

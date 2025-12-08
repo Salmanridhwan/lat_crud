@@ -5,13 +5,25 @@ use App\Models\Mahasiswa;
 use App\Models\Prodi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File; // untuk delete file
-
+use Illuminate\Support\Facades\Auth;
 
 class MahasiswaController extends Controller
 {
     function index()
     {
-        $data_mhs = Mahasiswa::all();
+        $user = Auth::user();
+        
+        // Jika role mahasiswa, hanya tampilkan data milik mahasiswa yang login
+        if ($user && $user->role === 'mahasiswa') {
+            // Ambil NIM dari email user (atau bisa dari kolom tambahan di tabel users)
+            // Asumsi: email mahasiswa mengandung NIM atau ada kolom NIM di tabel users
+            // Untuk sementara, kita cari berdasarkan email yang sesuai dengan email di tabel mahasiswa
+            $data_mhs = Mahasiswa::where('email', $user->email)->get();
+        } else {
+            // Admin dan Dosen bisa melihat semua data
+            $data_mhs = Mahasiswa::all();
+        }
+        
         return view('mahasiswa', ['mhs' => $data_mhs]);
     }
 

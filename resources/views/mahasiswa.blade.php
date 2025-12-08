@@ -10,7 +10,9 @@
     <th>Email</th>
     <th>Prodi</th>
     <th>Foto</th>
-    <th width="150">Action</th>
+    @if(auth()->check() && auth()->user()->role === 'admin')
+        <th width="150">Action</th>
+    @endif
 @endsection
 
 @section('table-rows')
@@ -27,10 +29,12 @@
                     <em>Tidak ada</em>
                 @endif
             </td>
-            <td>
-                <a href="/edit_mhs/{{ $x->NIM }}" class="btn btn-dark btn-action">Edit</a>
-                <a href="/hapus_mhs/{{ $x->NIM }}" class="btn btn-dark btn-action">Hapus</a>
-            </td>
+            @if(auth()->check() && auth()->user()->role === 'admin')
+                <td>
+                    <a href="/edit_mhs/{{ $x->NIM }}" class="btn btn-dark btn-action">Edit</a>
+                    <a href="/hapus_mhs/{{ $x->NIM }}" class="btn btn-dark btn-action">Hapus</a>
+                </td>
+            @endif
         </tr>
     @endforeach
 @endsection
