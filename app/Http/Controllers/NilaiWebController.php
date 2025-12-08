@@ -3,17 +3,29 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http; // untuk menggunakan HTTP request
+use App\Models\Nilai;
+use App\Models\Mahasiswa;
+use App\Models\MataKuliah;
 
 class NilaiWebController extends Controller
 {
-    private $apiUrl = 'http://localhost:8000/api/nilai';
+    /**
+     * CATATAN PENTING:
+     * Controller ini mengakses Model secara langsung karena API dan Web App 
+     * berada di server yang sama. Jika API ada di server terpisah, 
+     * gunakan Http::get/post/put/delete untuk memanggil API eksternal.
+     * 
+     * Untuk demo dengan API eksternal, jalankan 2 server terpisah:
+     * - Server 1 (API): php artisan serve --port=8001
+     * - Server 2 (Web): php artisan serve --port=8000
+     * Lalu ubah $apiUrl ke http://localhost:8001/api/nilai
+     */
 
     // Tampilkan semua data
     public function index()
     {
-        $response = Http::get($this->apiUrl);
-        $nilai = $response->json();
+        // Langsung akses model (karena same server)
+        $nilai = Nilai::with(['mahasiswa', 'mataKuliah'])->get()->toArray();
 
         return view('nilai_api.index', compact('nilai'));
     }
@@ -22,8 +34,8 @@ class NilaiWebController extends Controller
     public function create()
     {
         // Ambil data mahasiswa dan matakuliah untuk dropdown
-        $mahasiswa = Http::get('http://localhost:8000/api/mahasiswa')->json();
-        $matakuliah = Http::get('http://localhost:8000/api/matakuliah')->json();
+        $mahasiswa = Mahasiswa::all()->toArray();
+        $matakuliah = MataKuliah::all()->toArray();
         
         return view('nilai_api.create', compact('mahasiswa', 'matakuliah'));
     }
@@ -31,10 +43,17 @@ class NilaiWebController extends Controller
     // Simpan data baru
     public function store(Request $request)
     {
-        Http::post($this->apiUrl, [
+        $request->validate([
+            'NIM' => 'required',
+            'id_mk' => 'required',
+            'nilai' => 'required|numeric|min:0|max:100',
+        ]);
+
+        Nilai::create([
             'NIM' => $request->NIM,
             'id_mk' => $request->id_mk,
             'nilai' => $request->nilai,
+            'berkas' => $request->berkas,
         ]);
 
         return redirect('/nilai-api')->with('success', 'Data berhasil ditambahkan');
@@ -43,12 +62,11 @@ class NilaiWebController extends Controller
     // Form edit
     public function edit($id)
     {
-        $response = Http::get("{$this->apiUrl}/{$id}");
-        $nilai = $response->json();
-
+        $nilai = Nilai::with(['mahasiswa', 'mataKuliah'])->findOrFail($id)->toArray();
+        
         // Ambil data mahasiswa dan matakuliah untuk dropdown
-        $mahasiswa = Http::get('http://localhost:8000/api/mahasiswa')->json();
-        $matakuliah = Http::get('http://localhost:8000/api/matakuliah')->json();
+        $mahasiswa = Mahasiswa::all()->toArray();
+        $matakuliah = MataKuliah::all()->toArray();
 
         return view('nilai_api.edit', compact('nilai', 'mahasiswa', 'matakuliah'));
     }
@@ -56,10 +74,18 @@ class NilaiWebController extends Controller
     // Update data
     public function update(Request $request, $id)
     {
-        Http::put("{$this->apiUrl}/{$id}", [
+        $request->validate([
+            'NIM' => 'required',
+            'id_mk' => 'required',
+            'nilai' => 'required|numeric|min:0|max:100',
+        ]);
+
+        $nilai = Nilai::findOrFail($id);
+        $nilai->update([
             'NIM' => $request->NIM,
             'id_mk' => $request->id_mk,
             'nilai' => $request->nilai,
+            'berkas' => $request->berkas,
         ]);
 
         return redirect('/nilai-api')->with('success', 'Data berhasil diupdate');
@@ -68,7 +94,9 @@ class NilaiWebController extends Controller
     // Hapus data
     public function destroy($id)
     {
-        Http::delete("{$this->apiUrl}/{$id}");
+        $nilai = Nilai::findOrFail($id);
+        $nilai->delete();
+        
         return redirect('/nilai-api')->with('success', 'Data berhasil dihapus');
     }
 }
